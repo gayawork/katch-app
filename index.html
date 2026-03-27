@@ -1,0 +1,2044 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Katch</title>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+    :root {
+      --primary: #C799FF;
+      --secondary: #F15BB5;
+      --bg: #0E0E12;
+      --surface: rgba(255,255,255,0.07);
+      --surface2: rgba(255,255,255,0.1);
+      --surface3: rgba(255,255,255,0.13);
+      --text: #FFFFFF;
+      --muted: #AAAACC;
+      --muted2: #CCCCCC;
+      --border: rgba(255,255,255,0.08);
+      --border2: rgba(255,255,255,0.15);
+    }
+
+    html { background: #060608; }
+
+    body {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      max-width: 390px;
+      margin: 0 auto;
+      min-height: 100vh;
+      overflow-x: hidden;
+      position: relative;
+    }
+
+    /* ===== SCROLLBAR ===== */
+    ::-webkit-scrollbar { display: none; }
+    * { scrollbar-width: none; }
+
+    /* ===== SCREEN SYSTEM ===== */
+    .screen {
+      display: none;
+      padding: 0 0 80px;
+      min-height: calc(100vh - 56px);
+      animation: fadeIn 0.2s ease;
+    }
+    .screen.active { display: block; }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    /* ===== TOP HEADER ===== */
+    .top-header {
+      position: sticky;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 56px;
+      background: rgba(255,255,255,0.05);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border-bottom: 1px solid rgba(255,255,255,0.15);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 20px;
+      z-index: 300;
+    }
+
+    .header-logo {
+      font-size: 18px;
+      font-weight: 900;
+      color: var(--secondary);
+      letter-spacing: 1px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .header-logo .menu-icon-txt {
+      font-size: 20px;
+      font-weight: 400;
+      line-height: 1;
+    }
+
+    .header-bell {
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      background: var(--surface2);
+      border: 1px solid var(--border2);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      position: relative;
+    }
+
+    .header-bell svg {
+      width: 18px;
+      height: 18px;
+      stroke: var(--muted2);
+      fill: none;
+      stroke-width: 1.8;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    .bell-dot {
+      position: absolute;
+      top: 7px;
+      right: 8px;
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--secondary);
+      border: 2px solid var(--bg);
+    }
+
+    /* ===== BOTTOM NAV ===== */
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 390px;
+      height: 80px;
+      background: rgba(255,255,255,0.05);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border-top: 1px solid rgba(255,255,255,0.15);
+      display: flex;
+      align-items: center;
+      padding: 0 8px 12px;
+      z-index: 300;
+    }
+
+    .nav-item {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+      cursor: pointer;
+      padding: 8px 4px;
+      border-radius: 16px;
+      transition: background 0.2s;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .nav-item.active {
+      background: rgba(199,153,255,0.15);
+    }
+
+    .nav-item svg {
+      width: 20px;
+      height: 20px;
+      stroke: var(--muted);
+      fill: none;
+      stroke-width: 1.8;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      transition: stroke 0.2s;
+    }
+
+    .nav-item.active svg { stroke: var(--primary); }
+
+    .nav-label {
+      font-size: 10px;
+      font-weight: 600;
+      color: var(--muted);
+      transition: color 0.2s;
+    }
+    .nav-item.active .nav-label { color: var(--primary); }
+
+    /* ===== SHARED UTILS ===== */
+    .px { padding-left: 20px; padding-right: 20px; }
+
+    .section-title {
+      font-size: 16px;
+      font-weight: 800;
+      letter-spacing: -0.2px;
+      margin-bottom: 14px;
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      padding: 5px 14px;
+      border-radius: 20px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 0.18s;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .pill-outline {
+      background: transparent;
+      border: 1px solid var(--border2);
+      color: var(--muted2);
+    }
+
+    .pill-outline.active {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #0E0E12;
+    }
+
+    .pill-outline.active-pink {
+      background: var(--secondary);
+      border-color: var(--secondary);
+      color: #fff;
+    }
+
+    .h-scroll-row {
+      display: flex;
+      gap: 10px;
+      overflow-x: auto;
+      padding-left: 20px;
+      padding-right: 20px;
+    }
+
+    /* ============================= */
+    /* HOME SCREEN                   */
+    /* ============================= */
+
+    /* Hero bias card */
+    .bias-card {
+      margin: 16px 20px 24px;
+      background: linear-gradient(145deg, #1A0E32 0%, #110A25 50%, #1E0E30 100%);
+      border: 1px solid rgba(199,153,255,0.15);
+      border-radius: 22px;
+      padding: 20px;
+      display: flex;
+      gap: 18px;
+      align-items: center;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .bias-card::before {
+      content: '';
+      position: absolute;
+      top: -40px; right: -40px;
+      width: 180px; height: 180px;
+      background: radial-gradient(circle, rgba(199,153,255,0.1) 0%, transparent 65%);
+      pointer-events: none;
+    }
+
+    .bias-card::after {
+      content: '';
+      position: absolute;
+      bottom: -30px; left: 20px;
+      width: 120px; height: 120px;
+      background: radial-gradient(circle, rgba(241,91,181,0.07) 0%, transparent 65%);
+      pointer-events: none;
+    }
+
+    .bias-avatar {
+      flex-shrink: 0;
+      width: 96px;
+      height: 114px;
+      border-radius: 16px;
+      background: linear-gradient(160deg, #2D1B55 0%, #1A0E38 40%, #3D1A5A 100%);
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      overflow: hidden;
+      position: relative;
+      z-index: 1;
+    }
+
+    /* Anime male character SVG */
+    .bias-avatar svg {
+      width: 80px;
+      height: 104px;
+    }
+
+    .bias-info {
+      flex: 1;
+      position: relative;
+      z-index: 1;
+    }
+
+    .my-bias-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      background: rgba(241,91,181,0.18);
+      border: 1px solid rgba(241,91,181,0.35);
+      border-radius: 20px;
+      padding: 3px 10px;
+      font-size: 10px;
+      font-weight: 800;
+      color: var(--secondary);
+      letter-spacing: 0.5px;
+      margin-bottom: 9px;
+    }
+
+    .bias-name {
+      font-size: 26px;
+      font-weight: 900;
+      letter-spacing: -0.5px;
+      line-height: 1;
+      margin-bottom: 5px;
+    }
+
+    .bias-sub {
+      font-size: 11px;
+      color: var(--muted2);
+      font-weight: 500;
+      line-height: 1.4;
+      margin-bottom: 14px;
+    }
+
+    .bias-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .btn-interact {
+      flex: 1;
+      height: 36px;
+      border-radius: 18px;
+      background: linear-gradient(90deg, var(--secondary), #D44FA0);
+      border: none;
+      color: #fff;
+      font-size: 13px;
+      font-weight: 800;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .btn-heart {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      background: rgba(241,91,181,0.12);
+      border: 1px solid rgba(241,91,181,0.28);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      flex-shrink: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .btn-heart svg {
+      width: 16px; height: 16px;
+      stroke: var(--secondary);
+      fill: none;
+      stroke-width: 2;
+    }
+
+    /* Upcoming events */
+    .home-events-section { margin-bottom: 26px; }
+
+    .section-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 20px;
+      margin-bottom: 14px;
+    }
+
+    .see-all {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--primary);
+      cursor: pointer;
+    }
+
+    .event-scroll-card {
+      flex-shrink: 0;
+      width: 160px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      overflow: hidden;
+      cursor: pointer;
+      transition: transform 0.18s;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .event-scroll-card:active { transform: scale(0.96); }
+
+    .event-card-img {
+      width: 100%;
+      height: 88px;
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 30px;
+    }
+
+    .event-date-badge {
+      position: absolute;
+      top: 8px;
+      left: 8px;
+      background: rgba(14,14,18,0.85);
+      backdrop-filter: blur(6px);
+      border-radius: 8px;
+      padding: 4px 8px;
+      text-align: center;
+      min-width: 38px;
+    }
+
+    .event-date-badge .edb-month {
+      font-size: 8px;
+      font-weight: 700;
+      color: var(--secondary);
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      line-height: 1;
+    }
+
+    .event-date-badge .edb-day {
+      font-size: 16px;
+      font-weight: 900;
+      color: #fff;
+      line-height: 1.1;
+    }
+
+    .event-card-body { padding: 10px 10px 12px; }
+
+    .event-card-title {
+      font-size: 12px;
+      font-weight: 700;
+      line-height: 1.3;
+      margin-bottom: 4px;
+    }
+
+    .event-card-venue {
+      font-size: 10px;
+      color: var(--muted2);
+      font-weight: 500;
+    }
+
+    /* For You feed */
+    .for-you-section { padding: 0 20px; }
+
+    .feed-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-left: 3px solid var(--primary);
+      border-radius: 14px;
+      padding: 14px;
+      margin-bottom: 10px;
+      cursor: pointer;
+      transition: transform 0.18s;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .feed-card:active { transform: scale(0.98); }
+
+    .feed-card-top {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+
+    .feed-avatar {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 14px;
+      font-weight: 800;
+      color: #fff;
+    }
+
+    .feed-user { flex: 1; }
+    .feed-user .name { font-size: 13px; font-weight: 700; }
+    .feed-user .time { font-size: 11px; color: var(--muted); margin-top: 1px; }
+
+    .feed-text {
+      font-size: 13px;
+      color: #D0D0E8;
+      line-height: 1.55;
+      margin-bottom: 12px;
+    }
+
+    .feed-actions {
+      display: flex;
+      gap: 16px;
+    }
+
+    .feed-action {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 12px;
+      color: var(--muted2);
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .feed-action svg {
+      width: 15px; height: 15px;
+      stroke: var(--muted2);
+      fill: none;
+      stroke-width: 1.8;
+    }
+
+    /* ============================= */
+    /* CALENDAR SCREEN               */
+    /* ============================= */
+
+    .cal-screen-header {
+      padding: 0 20px 16px;
+    }
+
+    .cal-screen-header h1 {
+      font-size: 24px;
+      font-weight: 900;
+      letter-spacing: -0.5px;
+      margin-bottom: 14px;
+    }
+
+    .filter-pills-row {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      margin-bottom: 10px;
+    }
+
+    .city-pills-row {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+    }
+
+    /* Calendar */
+    .cal-section {
+      padding: 0 20px 20px;
+    }
+
+    .cal-month-nav {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 18px;
+    }
+
+    .cal-month-name {
+      font-size: 16px;
+      font-weight: 800;
+    }
+
+    .cal-nav-btns {
+      display: flex;
+      gap: 6px;
+    }
+
+    .cal-nav-btn {
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      background: var(--surface2);
+      border: 1px solid var(--border2);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      color: var(--text);
+      font-size: 14px;
+      line-height: 1;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .cal-grid-wrap {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 2px;
+    }
+
+    .cal-dow {
+      text-align: center;
+      font-size: 10px;
+      font-weight: 700;
+      color: var(--muted);
+      padding: 4px 0 8px;
+      text-transform: uppercase;
+      letter-spacing: 0.3px;
+    }
+
+    .cal-cell {
+      aspect-ratio: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      border-radius: 50%;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      position: relative;
+      transition: background 0.15s;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .cal-cell.empty { cursor: default; }
+    .cal-cell.other-month { color: var(--muted); opacity: 0.3; }
+    .cal-cell:hover:not(.empty):not(.today) { background: var(--surface2); }
+
+    .cal-cell.today {
+      background: var(--primary);
+      color: #0E0E12;
+      font-weight: 900;
+    }
+
+    .cal-cell.has-event::after {
+      content: '';
+      position: absolute;
+      bottom: 2px;
+      width: 4px; height: 4px;
+      border-radius: 50%;
+      background: var(--secondary);
+    }
+
+    .cal-cell.today.has-event::after {
+      background: rgba(14,14,18,0.6);
+    }
+
+    /* Upcoming Drops */
+    .drops-section {
+      padding: 0 20px 20px;
+    }
+
+    .drop-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      overflow: hidden;
+      margin-bottom: 12px;
+    }
+
+    .drop-img {
+      width: 100%;
+      height: 200px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 42px;
+      position: relative;
+      background-size: cover;
+      background-position: center;
+    }
+
+    .drop-cat-badge {
+      position: absolute;
+      top: 12px;
+      left: 12px;
+      font-size: 9px;
+      font-weight: 800;
+      letter-spacing: 0.8px;
+      padding: 4px 10px;
+      border-radius: 6px;
+      text-transform: uppercase;
+    }
+
+    .drop-cat-concert { background: var(--primary); color: #0E0E12; }
+    .drop-cat-premiere { background: var(--secondary); color: #fff; }
+    .drop-cat-festival { background: #FFCA28; color: #0E0E12; }
+
+    .drop-body { padding: 14px; }
+
+    .drop-datetime {
+      font-size: 11px;
+      color: var(--muted2);
+      font-weight: 600;
+      margin-bottom: 5px;
+    }
+
+    .drop-title {
+      font-size: 16px;
+      font-weight: 800;
+      letter-spacing: -0.2px;
+      margin-bottom: 4px;
+    }
+
+    .drop-venue {
+      font-size: 12px;
+      color: var(--muted2);
+      margin-bottom: 14px;
+    }
+
+    .drop-cta {
+      width: 100%;
+      height: 40px;
+      border-radius: 20px;
+      background: linear-gradient(90deg, var(--primary), var(--secondary));
+      border: none;
+      color: #fff;
+      font-size: 13px;
+      font-weight: 800;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      cursor: pointer;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    /* Editorial banner */
+    .editorial-card {
+      margin: 0 20px 20px;
+      background: linear-gradient(135deg, #1A0E32, #0E0A20);
+      border: 1px solid rgba(199,153,255,0.2);
+      border-radius: 18px;
+      padding: 20px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .editorial-card::before {
+      content: '';
+      position: absolute;
+      top: -50px; right: -50px;
+      width: 200px; height: 200px;
+      background: radial-gradient(circle, rgba(199,153,255,0.1) 0%, transparent 65%);
+      pointer-events: none;
+    }
+
+    .editorial-label {
+      font-size: 9px;
+      font-weight: 800;
+      letter-spacing: 1.5px;
+      color: var(--primary);
+      text-transform: uppercase;
+      margin-bottom: 8px;
+    }
+
+    .editorial-title {
+      font-size: 20px;
+      font-weight: 900;
+      letter-spacing: -0.4px;
+      line-height: 1.2;
+      margin-bottom: 8px;
+    }
+
+    .editorial-desc {
+      font-size: 12px;
+      color: var(--muted2);
+      line-height: 1.5;
+      margin-bottom: 16px;
+    }
+
+    .btn-editorial {
+      height: 38px;
+      padding: 0 20px;
+      border-radius: 19px;
+      background: linear-gradient(90deg, var(--secondary), #D44FA0);
+      border: none;
+      color: #fff;
+      font-size: 12px;
+      font-weight: 800;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      letter-spacing: 0.3px;
+      cursor: pointer;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    /* ============================= */
+    /* K-DRAMA SCREEN                */
+    /* ============================= */
+
+    .drama-filter-row {
+      display: flex;
+      gap: 8px;
+      padding: 0 20px 18px;
+      overflow-x: auto;
+    }
+
+    .drama-filter-pill {
+      flex-shrink: 0;
+      padding: 7px 18px;
+      border-radius: 20px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      border: 1px solid var(--border2);
+      background: transparent;
+      color: var(--muted2);
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      transition: all 0.18s;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .drama-filter-pill.active {
+      background: var(--secondary);
+      border-color: var(--secondary);
+      color: #fff;
+    }
+
+    /* Featured hero */
+    .drama-hero {
+      margin: 0 20px 24px;
+      background: linear-gradient(155deg, #1A0E32 0%, #2D1050 50%, #1A0E32 100%);
+      border: 1px solid rgba(199,153,255,0.18);
+      border-radius: 20px;
+      overflow: hidden;
+      position: relative;
+    }
+
+    .drama-hero-img {
+      width: 100%;
+      height: 160px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 60px;
+      position: relative;
+    }
+
+    .drama-hero-plat {
+      position: absolute;
+      top: 12px;
+      left: 12px;
+      font-size: 9px;
+      font-weight: 800;
+      padding: 4px 10px;
+      border-radius: 6px;
+      letter-spacing: 0.5px;
+    }
+
+    .drama-hero-body {
+      padding: 16px 18px 18px;
+    }
+
+    .drama-hero-title {
+      font-size: 22px;
+      font-weight: 900;
+      letter-spacing: -0.4px;
+      margin-bottom: 8px;
+    }
+
+    .drama-hero-desc {
+      font-size: 12px;
+      color: var(--muted2);
+      line-height: 1.5;
+    }
+
+    /* Coming soon horizontal */
+    .coming-soon-section { margin-bottom: 26px; }
+
+    .coming-card {
+      flex-shrink: 0;
+      width: 150px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      overflow: hidden;
+      cursor: pointer;
+      transition: transform 0.18s;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .coming-card:active { transform: scale(0.96); }
+
+    .coming-poster {
+      width: 100%;
+      height: 180px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0;
+      position: relative;
+    }
+
+    .coming-plat {
+      position: absolute;
+      top: 7px; right: 7px;
+      font-size: 8px; font-weight: 800;
+      padding: 2px 6px;
+      border-radius: 5px;
+      letter-spacing: 0.3px;
+    }
+
+    .coming-body { padding: 10px; }
+
+    .coming-title {
+      font-size: 12px;
+      font-weight: 700;
+      line-height: 1.3;
+      margin-bottom: 5px;
+    }
+
+    .coming-rating {
+      font-size: 11px;
+      font-weight: 700;
+      color: #FFCA28;
+      margin-bottom: 3px;
+    }
+
+    .coming-date {
+      font-size: 10px;
+      font-weight: 700;
+      color: var(--secondary);
+    }
+
+    /* Now streaming list */
+    .streaming-section { padding: 0 20px; }
+
+    .streaming-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 14px;
+      margin-bottom: 10px;
+      display: flex;
+      gap: 13px;
+    }
+
+    .streaming-poster {
+      flex-shrink: 0;
+      width: 120px;
+      height: 160px;
+      border-radius: 11px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .streaming-poster img {
+      position: absolute; inset: 0;
+      width: 100%; height: 100%;
+      object-fit: cover;
+      object-position: center;
+      display: block;
+    }
+
+    .streaming-plat {
+      position: absolute;
+      bottom: 4px; left: 50%;
+      transform: translateX(-50%);
+      font-size: 7px; font-weight: 800;
+      padding: 2px 5px;
+      border-radius: 4px;
+      letter-spacing: 0.3px;
+      white-space: nowrap;
+    }
+
+    .streaming-info { flex: 1; }
+
+    .streaming-badges {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      margin-bottom: 5px;
+    }
+
+    .airing-badge {
+      font-size: 9px;
+      font-weight: 800;
+      padding: 2px 7px;
+      border-radius: 5px;
+      background: rgba(0,200,100,0.15);
+      color: #00C864;
+      letter-spacing: 0.3px;
+    }
+
+    .streaming-title {
+      font-size: 14px;
+      font-weight: 700;
+      margin-bottom: 4px;
+      line-height: 1.3;
+    }
+
+    .streaming-desc {
+      font-size: 11px;
+      color: var(--muted2);
+      line-height: 1.4;
+      margin-bottom: 6px;
+    }
+
+    .streaming-ep {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--secondary);
+      margin-bottom: 10px;
+    }
+
+    .btn-reminder {
+      height: 30px;
+      padding: 0 14px;
+      border-radius: 15px;
+      background: rgba(241,91,181,0.13);
+      border: 1px solid rgba(241,91,181,0.3);
+      color: var(--secondary);
+      font-size: 11px;
+      font-weight: 800;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      cursor: pointer;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    /* ============================= */
+    /* TICKET BOARD SCREEN           */
+    /* ============================= */
+
+    .warning-banner {
+      margin: 0 20px 18px;
+      background: rgba(241,91,181,0.08);
+      border: 1px solid rgba(241,91,181,0.25);
+      border-radius: 12px;
+      padding: 11px 14px;
+      font-size: 11px;
+      font-weight: 500;
+      color: #E899CC;
+      line-height: 1.5;
+      display: flex;
+      gap: 8px;
+      align-items: flex-start;
+    }
+
+    .warning-icon {
+      flex-shrink: 0;
+      font-size: 14px;
+      line-height: 1.3;
+    }
+
+    .ticket-screen-title { padding: 0 20px 4px; }
+    .ticket-screen-title h1 { font-size: 22px; font-weight: 900; letter-spacing: -0.4px; }
+    .ticket-screen-title p { font-size: 12px; color: var(--muted2); margin-top: 3px; }
+
+    .search-bar-wrap {
+      padding: 14px 20px 12px;
+    }
+
+    .search-bar {
+      width: 100%;
+      height: 44px;
+      background: var(--surface2);
+      border: 1px solid var(--border2);
+      border-radius: 22px;
+      padding: 0 16px 0 42px;
+      font-size: 13px;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      color: var(--text);
+      outline: none;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%236B6B8A' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='11' cy='11' r='8'/%3E%3Cline x1='21' y1='21' x2='16.65' y2='16.65'/%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: 14px center;
+    }
+
+    .search-bar::placeholder { color: var(--muted); }
+
+    .city-filter-row {
+      display: flex;
+      gap: 8px;
+      padding: 0 20px 16px;
+      overflow-x: auto;
+    }
+
+    .tickets-list { padding: 0 20px; }
+
+    .tkt-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      overflow: hidden;
+      margin-bottom: 12px;
+      cursor: pointer;
+      transition: transform 0.18s;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .tkt-card:active { transform: scale(0.97); }
+
+    .tkt-img {
+      width: 100%;
+      height: 120px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 40px;
+      position: relative;
+    }
+
+    .tkt-price-badge {
+      position: absolute;
+      top: 10px; right: 10px;
+      background: rgba(14,14,18,0.85);
+      backdrop-filter: blur(6px);
+      border-radius: 10px;
+      padding: 5px 11px;
+      font-size: 14px;
+      font-weight: 900;
+      color: var(--primary);
+    }
+
+    .tkt-type-badge {
+      position: absolute;
+      top: 10px; left: 10px;
+      font-size: 9px;
+      font-weight: 800;
+      padding: 4px 10px;
+      border-radius: 7px;
+      letter-spacing: 0.5px;
+    }
+
+    .tkt-have  { background: rgba(0,200,100,0.2); color: #00C864; }
+    .tkt-want  { background: rgba(199,153,255,0.2); color: var(--primary); }
+
+    .tkt-body { padding: 14px; }
+
+    .tkt-title {
+      font-size: 15px;
+      font-weight: 800;
+      letter-spacing: -0.2px;
+      margin-bottom: 6px;
+    }
+
+    .tkt-meta {
+      font-size: 11px;
+      color: var(--muted2);
+      margin-bottom: 12px;
+      line-height: 1.6;
+    }
+
+    .tkt-cta {
+      width: 100%;
+      height: 40px;
+      border-radius: 20px;
+      background: linear-gradient(90deg, var(--primary), var(--secondary));
+      border: none;
+      color: #fff;
+      font-size: 13px;
+      font-weight: 800;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      cursor: pointer;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .tkt-cta.outline {
+      background: transparent;
+      border: 1px solid var(--border2);
+      color: var(--muted2);
+    }
+
+    .post-cta-card {
+      margin: 6px 20px 20px;
+      background: linear-gradient(135deg, #1A0E32, #110A22);
+      border: 1px solid rgba(199,153,255,0.18);
+      border-radius: 18px;
+      padding: 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .post-cta-text h3 { font-size: 15px; font-weight: 800; margin-bottom: 4px; }
+    .post-cta-text p  { font-size: 11px; color: var(--muted2); }
+
+    .btn-create-post {
+      flex-shrink: 0;
+      height: 38px;
+      padding: 0 18px;
+      border-radius: 19px;
+      background: linear-gradient(90deg, var(--secondary), #D44FA0);
+      border: none;
+      color: #fff;
+      font-size: 12px;
+      font-weight: 800;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      cursor: pointer;
+      white-space: nowrap;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    /* ============================= */
+    /* PROFILE SCREEN                */
+    /* ============================= */
+
+    .profile-hero-card {
+      margin: 8px 20px 20px;
+      background: linear-gradient(145deg, #1C1230 0%, #170E2A 100%);
+      border: 1px solid rgba(199,153,255,0.18);
+      border-radius: 22px;
+      padding: 26px 20px 22px;
+      text-align: center;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .profile-hero-card::before {
+      content: '';
+      position: absolute;
+      top: -60px; left: 50%;
+      transform: translateX(-50%);
+      width: 240px; height: 240px;
+      background: radial-gradient(circle, rgba(199,153,255,0.07) 0%, transparent 65%);
+      pointer-events: none;
+    }
+
+    .p-ava-ring {
+      width: 90px; height: 90px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--primary), var(--secondary));
+      padding: 2.5px;
+      margin: 0 auto 14px;
+      position: relative; z-index: 1;
+    }
+
+    .p-ava-inner {
+      width: 100%; height: 100%;
+      border-radius: 50%;
+      background: #1C1230;
+      display: flex; align-items: center; justify-content: center;
+      overflow: hidden;
+    }
+
+    .p-ava-inner svg { width: 72px; height: 72px; }
+
+    .p-name { font-size: 20px; font-weight: 900; margin-bottom: 3px; position: relative; z-index: 1; }
+    .p-handle { font-size: 12px; color: var(--muted2); margin-bottom: 18px; position: relative; z-index: 1; }
+
+    .p-stats {
+      display: flex;
+      justify-content: center;
+      gap: 34px;
+      margin-bottom: 18px;
+      position: relative; z-index: 1;
+    }
+
+    .p-stat .num { font-size: 20px; font-weight: 900; color: var(--primary); }
+    .p-stat .lbl { font-size: 11px; color: var(--muted); margin-top: 2px; }
+
+    .fandom-pills {
+      display: flex; flex-wrap: wrap; gap: 7px; justify-content: center;
+      position: relative; z-index: 1;
+    }
+
+    .fandom-pill {
+      font-size: 11px; font-weight: 700;
+      padding: 5px 13px; border-radius: 20px;
+      border: 1px solid rgba(199,153,255,0.28);
+      background: rgba(199,153,255,0.08);
+      color: var(--primary);
+    }
+
+    .profile-menu { padding: 0 20px; }
+
+    .menu-group {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      margin-bottom: 12px;
+      overflow: hidden;
+    }
+
+    .menu-row {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 15px 16px;
+      border-bottom: 1px solid var(--border);
+      cursor: pointer;
+      transition: background 0.15s;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .menu-row:last-child { border-bottom: none; }
+    .menu-row:hover { background: var(--surface2); }
+
+    .menu-left { display: flex; align-items: center; gap: 11px; }
+
+    .menu-icon-box {
+      width: 34px; height: 34px;
+      border-radius: 9px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 16px;
+    }
+
+    .menu-label { font-size: 14px; font-weight: 600; }
+    .menu-chev  { font-size: 18px; color: var(--muted); }
+
+    /* ============================= */
+    /* PLATFORM BADGE COLORS         */
+    /* ============================= */
+    .plat-netflix  { background: #E50914; color: #fff; }
+    .plat-hulu     { background: #1CE783; color: #000; }
+    .plat-disney   { background: #113CCF; color: #fff; }
+    .plat-prime    { background: #00A8E0; color: #fff; }
+    .plat-viki     { background: #FF7C00; color: #fff; }
+
+    /* ============================= */
+    /* IMAGE REPLACEMENTS            */
+    /* ============================= */
+
+    /* Header icons — force white */
+    .header-icon {
+      width: 18px; height: 18px;
+      display: block;
+      filter: brightness(0) invert(1);
+    }
+
+    /* Nav image icons — white inactive, purple active */
+    .nav-item img {
+      width: 20px; height: 20px;
+      filter: brightness(0) invert(1);
+      opacity: 0.55;
+      transition: opacity 0.2s, filter 0.2s;
+    }
+    .nav-item.active img {
+      opacity: 1;
+      /* Approximate #C799FF: invert → sepia → saturate → hue-rotate */
+      filter: brightness(0) invert(1) sepia(1) saturate(3) hue-rotate(220deg) brightness(1.15);
+    }
+    .nav-item.active .nav-label { color: var(--primary); }
+
+    /* Bias hero card — image contained within card */
+    .bias-card {
+      padding: 20px;
+      align-items: center;
+      overflow: hidden;
+    }
+    .bias-avatar {
+      width: 110px;
+      height: 144px;
+      margin-top: 0;
+      border-radius: 16px;
+      display: block;
+      overflow: hidden;
+      flex-shrink: 0;
+      position: relative;
+      z-index: 1;
+    }
+    .bias-avatar img {
+      width: 100%;
+      height: 100%;
+      max-height: 100%;
+      object-fit: cover;
+      object-position: top center;
+      display: block;
+    }
+    .bias-info {
+      padding-top: 0;
+      padding-bottom: 0;
+      position: relative;
+      z-index: 1;
+    }
+
+    /* Suppress leftover emoji text in image-replaced containers */
+    .event-card-img,
+    .drop-img,
+    .tkt-img,
+    .drama-hero-img { font-size: 0; }
+
+    /* Image-based backgrounds — ensure cover */
+    .event-card-img,
+    .drop-img,
+    .tkt-img,
+    .drama-hero-img {
+      background-size: cover !important;
+      background-position: center !important;
+    }
+
+    /* Coming-soon poster images */
+    .coming-poster { font-size: 0; position: relative; }
+    .coming-poster img {
+      position: absolute; inset: 0;
+      width: 100%; height: 100%;
+      object-fit: cover; display: block;
+    }
+
+    /* Streaming poster images */
+    .streaming-poster { font-size: 0; }
+    .streaming-poster img {
+      position: absolute; top: 0; left: 0;
+      width: 100%; height: 100%;
+      object-fit: cover;
+      border-radius: 11px;
+      display: block;
+    }
+
+    /* Profile avatar image */
+    .p-ava-inner img {
+      width: 100%; height: 100%;
+      object-fit: cover;
+      border-radius: 50%;
+      display: block;
+    }
+
+    /* Feed user avatars */
+    .feed-avatar img {
+      width: 100%; height: 100%;
+      object-fit: cover;
+      border-radius: 50%;
+      display: block;
+    }
+
+  </style>
+</head>
+<body>
+
+  <!-- TOP HEADER -->
+  <header class="top-header">
+    <div class="header-logo">
+      <img src="images/icon-menu.svg.svg" class="header-icon" alt="">
+      KATCH
+    </div>
+    <div class="header-bell">
+      <img src="images/icon-bell.svg.svg" class="header-icon" alt="">
+      <div class="bell-dot"></div>
+    </div>
+  </header>
+
+  <!-- ============================================================ -->
+  <!-- HOME                                                          -->
+  <!-- ============================================================ -->
+  <div class="screen active" id="screen-home">
+
+    <!-- Bias hero card -->
+    <div class="bias-card">
+      <div class="bias-avatar">
+        <img src="images/character-bias.png.png" alt="Jae-Hyun">
+      </div>
+      <div class="bias-info">
+        <div class="my-bias-pill">&#10022; MY BIAS</div>
+        <div class="bias-name">Jae-Hyun</div>
+        <div class="bias-sub">Starlight Odyssey &bull; Main Vocalist</div>
+        <div class="bias-actions">
+          <button class="btn-interact">&#9889; Interact</button>
+          <div class="btn-heart">
+            <svg viewBox="0 0 24 24"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Upcoming Events -->
+    <div class="home-events-section">
+      <div class="section-header">
+        <span class="section-title" style="margin-bottom:0">Upcoming Events</span>
+        <span class="see-all">See all</span>
+      </div>
+      <div class="h-scroll-row">
+        <div class="event-scroll-card">
+          <div class="event-card-img" style="background-image:linear-gradient(to top,rgba(14,14,18,0.85) 0%,transparent 65%),url('images/event-1.png.png');">
+            <div class="event-date-badge"><div class="edb-month">APR</div><div class="edb-day">5</div></div>
+          </div>
+          <div class="event-card-body">
+            <div class="event-card-title">BTS Suga Agust D Tour</div>
+            <div class="event-card-venue">MSG &bull; New York</div>
+          </div>
+        </div>
+        <div class="event-scroll-card">
+          <div class="event-card-img" style="background-image:linear-gradient(to top,rgba(14,14,18,0.85) 0%,transparent 65%),url('images/event-2.png.png');">
+            <div class="event-date-badge"><div class="edb-month">APR</div><div class="edb-day">12</div></div>
+          </div>
+          <div class="event-card-body">
+            <div class="event-card-title">Stray Kids 5-STAR</div>
+            <div class="event-card-venue">Crypto Arena &bull; LA</div>
+          </div>
+        </div>
+        <div class="event-scroll-card">
+          <div class="event-card-img" style="background-image:linear-gradient(to top,rgba(14,14,18,0.85) 0%,transparent 65%),url('images/event-3.png.png');">
+            <div class="event-date-badge"><div class="edb-month">APR</div><div class="edb-day">26</div></div>
+          </div>
+          <div class="event-card-body">
+            <div class="event-card-title">Korean Culture Fest</div>
+            <div class="event-card-venue">Millennium &bull; Chicago</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- For You feed -->
+    <div class="for-you-section">
+      <div class="section-title">For You</div>
+
+      <div class="feed-card">
+        <div class="feed-card-top">
+          <div class="feed-avatar"><img src="images/user-avatar-1.png.png" alt=""></div>
+          <div class="feed-user">
+            <div class="name">stays4ever_jess</div>
+            <div class="time">2 min ago</div>
+          </div>
+        </div>
+        <div class="feed-text">just got pit tickets for Stray Kids LA &#128563; if anyone is looking for extras hmu!! floor section GA &mdash; face value only</div>
+        <div class="feed-actions">
+          <div class="feed-action">
+            <svg viewBox="0 0 24 24"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+            48
+          </div>
+          <div class="feed-action">
+            <svg viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+            12
+          </div>
+        </div>
+      </div>
+
+      <div class="feed-card">
+        <div class="feed-card-top">
+          <div class="feed-avatar"><img src="images/user-avatar-2.png.png" alt=""></div>
+          <div class="feed-user">
+            <div class="name">kdrama_noona</div>
+            <div class="time">18 min ago</div>
+          </div>
+        </div>
+        <div class="feed-text">Queen of Tears ep 14 had me SOBBING for 40 minutes straight. Kim Soo-hyun is genuinely one of the best actors alive. No thoughts just tears &#128557;</div>
+        <div class="feed-actions">
+          <div class="feed-action">
+            <svg viewBox="0 0 24 24"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+            217
+          </div>
+          <div class="feed-action">
+            <svg viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+            34
+          </div>
+        </div>
+      </div>
+
+      <div class="feed-card">
+        <div class="feed-card-top">
+          <div class="feed-avatar"><img src="images/user-avatar-3.png.png" alt=""></div>
+          <div class="feed-user">
+            <div class="name">blink_chi_forever</div>
+            <div class="time">1 hr ago</div>
+          </div>
+        </div>
+        <div class="feed-text">BLACKPINK COMEBACK CONFIRMED &#128248; Lisa already teased something on IG. This is not a drill. US tour dates PLEASE I am begging</div>
+        <div class="feed-actions">
+          <div class="feed-action">
+            <svg viewBox="0 0 24 24"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+            394
+          </div>
+          <div class="feed-action">
+            <svg viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+            88
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ============================================================ -->
+  <!-- CALENDAR                                                      -->
+  <!-- ============================================================ -->
+  <div class="screen" id="screen-calendar">
+
+    <div class="cal-screen-header px">
+      <h1>Schedule</h1>
+
+      <div class="filter-pills-row">
+        <span class="pill pill-outline active" onclick="setPill(this)">All Events</span>
+        <span class="pill pill-outline" onclick="setPill(this)">Concerts</span>
+        <span class="pill pill-outline" onclick="setPill(this)">K-Drama</span>
+      </div>
+
+      <div class="city-pills-row">
+        <span class="pill pill-outline active" onclick="setPill(this)">ALL</span>
+        <span class="pill pill-outline" onclick="setPill(this)">LA</span>
+        <span class="pill pill-outline" onclick="setPill(this)">NYC</span>
+        <span class="pill pill-outline" onclick="setPill(this)">CHICAGO</span>
+      </div>
+    </div>
+
+    <div class="cal-section">
+      <div class="cal-month-nav">
+        <div class="cal-month-name">April 2025</div>
+        <div class="cal-nav-btns">
+          <div class="cal-nav-btn">&#8249;</div>
+          <div class="cal-nav-btn">&#8250;</div>
+        </div>
+      </div>
+      <div class="cal-grid-wrap" id="calGrid"></div>
+    </div>
+
+    <div class="drops-section">
+      <div class="section-title px" style="padding-bottom:0">Upcoming Drops</div>
+
+      <div style="height:14px"></div>
+
+      <div class="drop-card">
+        <div class="drop-img" style="background-image:linear-gradient(to top,rgba(14,14,18,0.85) 0%,rgba(14,14,18,0.2) 60%,transparent 100%),url('images/calendar-event-1.png.png');">
+          <span class="drop-cat-badge drop-cat-concert">CONCERT</span>
+        </div>
+        <div class="drop-body">
+          <div class="drop-datetime">APR 5, 2025 &bull; 7:30 PM EST</div>
+          <div class="drop-title">BTS Suga Agust D Tour</div>
+          <div class="drop-venue">&#128205; Madison Square Garden, New York</div>
+          <button class="drop-cta">Get Tickets</button>
+        </div>
+      </div>
+
+      <div class="drop-card">
+        <div class="drop-img" style="background-image:linear-gradient(to top,rgba(14,14,18,0.85) 0%,rgba(14,14,18,0.2) 60%,transparent 100%),url('images/calendar-event-2.png.png');">
+          <span class="drop-cat-badge drop-cat-premiere">PREMIERE</span>
+        </div>
+        <div class="drop-body">
+          <div class="drop-datetime">APR 18, 2025 &bull; 8:00 PM EST</div>
+          <div class="drop-title">K-Drama Night Screening</div>
+          <div class="drop-venue">&#128205; Alamo Drafthouse, New York</div>
+          <button class="drop-cta">RSVP Now</button>
+        </div>
+      </div>
+
+      <div class="drop-card">
+        <div class="drop-img" style="background-image: url('images/calendar-event-3.jpg.png'); background-size: cover; background-position: center; min-height: 200px;">
+          <span class="drop-cat-badge drop-cat-festival">FESTIVAL</span>
+        </div>
+        <div class="drop-body">
+          <div class="drop-datetime">APR 26&ndash;27, 2025 &bull; 11:00 AM CDT</div>
+          <div class="drop-title">Korean Cultural Festival</div>
+          <div class="drop-venue">&#128205; Millennium Park, Chicago</div>
+          <button class="drop-cta">RSVP Now</button>
+        </div>
+      </div>
+
+      <div class="drop-card">
+        <div class="drop-img" style="background-image: url('images/calendar-event-4.jpg.png'); background-size: cover; background-position: center; min-height: 200px;">
+          <span class="drop-cat-badge drop-cat-festival">FESTIVAL</span>
+        </div>
+        <div class="drop-body">
+          <div class="drop-datetime">MAY 16&ndash;18, 2025 &bull; 10:00 AM PT</div>
+          <div class="drop-title">KCON LA 2025</div>
+          <div class="drop-venue">&#128205; LA Convention Center, Los Angeles</div>
+          <button class="drop-cta">Get Tickets</button>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- Editorial banner -->
+    <div class="editorial-card">
+      <div class="editorial-label">&#9733; Exclusive Editorial</div>
+      <div class="editorial-title">The K-Wave Taking Over American Stages</div>
+      <div class="editorial-desc">How Korean artists went from niche fandom darlings to selling out Madison Square Garden three nights in a row &mdash; a deep dive into the US K-Pop boom.</div>
+      <button class="btn-editorial">READ THE FEATURE</button>
+    </div>
+
+  </div>
+
+  <!-- ============================================================ -->
+  <!-- K-DRAMA                                                       -->
+  <!-- ============================================================ -->
+  <div class="screen" id="screen-drama">
+
+    <div style="padding: 0 0 0 0;">
+      <div style="padding: 0 20px 16px;">
+        <div style="font-size:24px;font-weight:900;letter-spacing:-0.5px;margin-bottom:14px;">K-Drama</div>
+      </div>
+
+      <div class="drama-filter-row">
+        <button class="drama-filter-pill active" onclick="setDramaFilter(this,'all')">All</button>
+        <button class="drama-filter-pill" onclick="setDramaFilter(this,'netflix')">Netflix</button>
+        <button class="drama-filter-pill" onclick="setDramaFilter(this,'disney')">Disney+</button>
+        <button class="drama-filter-pill" onclick="setDramaFilter(this,'hulu')">Hulu</button>
+      </div>
+
+      <!-- Featured hero -->
+      <div class="drama-hero">
+        <div class="drama-hero-img" style="background-image:linear-gradient(to top,rgba(14,14,18,0.9) 0%,rgba(14,14,18,0.3) 50%,transparent 100%),url('images/drama-hero.png.png');">
+          <span class="drama-hero-plat plat-netflix">NETFLIX ORIGINAL</span>
+        </div>
+        <div class="drama-hero-body">
+          <div class="drama-hero-title">Queen of Tears</div>
+          <div class="drama-hero-desc">A mega-rich heiress and her husband who wants a divorce find their relationship tested when she is diagnosed with a rare illness. A K-drama rollercoaster of emotions.</div>
+        </div>
+      </div>
+
+      <!-- Coming Soon -->
+      <div class="coming-soon-section">
+        <div class="section-header">
+          <span class="section-title" style="margin-bottom:0">COMING SOON</span>
+        </div>
+        <div class="h-scroll-row">
+
+          <div class="coming-card">
+            <div class="coming-poster">
+              <img src="images/drama-1.png.png" alt="">
+              <span class="coming-plat plat-netflix">NETFLIX</span>
+            </div>
+            <div class="coming-body">
+              <div class="coming-title">Squid Game 3</div>
+              <div class="coming-rating">&#9733; 9.2</div>
+              <div class="coming-date">Jun 2025</div>
+            </div>
+          </div>
+
+          <div class="coming-card">
+            <div class="coming-poster">
+              <img src="images/drama-2.png.png" alt="">
+              <span class="coming-plat plat-disney">DISNEY+</span>
+            </div>
+            <div class="coming-body">
+              <div class="coming-title">Moving S2</div>
+              <div class="coming-rating">&#9733; 8.8</div>
+              <div class="coming-date">Fall 2025</div>
+            </div>
+          </div>
+
+          <div class="coming-card">
+            <div class="coming-poster">
+              <img src="images/drama-3.png.png" alt="">
+              <span class="coming-plat plat-viki">VIKI</span>
+            </div>
+            <div class="coming-body">
+              <div class="coming-title">Lovely Runner S2</div>
+              <div class="coming-rating">&#9733; 9.1</div>
+              <div class="coming-date">Q3 2025</div>
+            </div>
+          </div>
+
+          <div class="coming-card">
+            <div class="coming-poster">
+              <img src="images/drama-4.png.png" alt="">
+              <span class="coming-plat plat-prime">PRIME</span>
+            </div>
+            <div class="coming-body">
+              <div class="coming-title">The Glory S3</div>
+              <div class="coming-rating">&#9733; 8.6</div>
+              <div class="coming-date">Q4 2025</div>
+            </div>
+          </div>
+
+        </div>
+      </div>
+
+      <!-- Now Streaming -->
+      <div class="streaming-section">
+        <div class="section-title" style="margin-bottom:14px">NOW STREAMING</div>
+
+        <div class="streaming-card">
+          <div class="streaming-poster" style="background:#0a1a2a;">
+            <img src="images/streaming-1.png.png" alt="">
+            <span class="streaming-plat plat-disney">DISNEY+</span>
+          </div>
+          <div class="streaming-info">
+            <div class="streaming-badges">
+              <span class="airing-badge">AIRING TONIGHT</span>
+            </div>
+            <div class="streaming-title">Doctor Slump</div>
+            <div class="streaming-desc">Two top-of-their-field rivals both hit rock bottom and rediscover life together.</div>
+            <div class="streaming-ep">Ep 14 out tonight &bull; 9 PM</div>
+            <button class="btn-reminder">SET REMINDER</button>
+          </div>
+        </div>
+
+        <div class="streaming-card">
+          <div class="streaming-poster" style="background:#0a2a1a;">
+            <img src="images/streaming-2.png.png" alt="">
+            <span class="streaming-plat plat-hulu">HULU</span>
+          </div>
+          <div class="streaming-info">
+            <div class="streaming-badges">
+              <span class="airing-badge">AIRING TONIGHT</span>
+            </div>
+            <div class="streaming-title">My Melo Romance</div>
+            <div class="streaming-desc">A detective falls for a woman with a mysterious past tied to a cold case.</div>
+            <div class="streaming-ep">Ep 8 out tonight &bull; 8 PM</div>
+            <button class="btn-reminder">SET REMINDER</button>
+          </div>
+        </div>
+
+        <div class="streaming-card">
+          <div class="streaming-poster" style="background:#1a2a0a;">
+            <img src="images/streaming-3.png.png" alt="">
+            <span class="streaming-plat plat-netflix">NETFLIX</span>
+          </div>
+          <div class="streaming-info">
+            <div class="streaming-badges"></div>
+            <div class="streaming-title">Mask Girl</div>
+            <div class="streaming-desc">A woman who hides her face online becomes entangled in a dark crime story.</div>
+            <div class="streaming-ep">All episodes streaming now</div>
+            <button class="btn-reminder">SET REMINDER</button>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+  <!-- ============================================================ -->
+  <!-- TICKET BOARD                                                   -->
+  <!-- ============================================================ -->
+  <div class="screen" id="screen-tickets">
+
+    <div class="warning-banner">
+      <span class="warning-icon">&#9888;</span>
+      <span>Community posts only. Katch does not facilitate transactions. Connect responsibly.</span>
+    </div>
+
+    <div class="ticket-screen-title">
+      <h1>Ticket Board</h1>
+      <p>Buy &amp; sell with the community</p>
+    </div>
+
+    <div class="search-bar-wrap">
+      <input class="search-bar" type="text" placeholder="Search by artist, venue, or event&hellip;">
+    </div>
+
+    <div class="city-filter-row">
+      <span class="pill pill-outline active" onclick="setPill(this)">All</span>
+      <span class="pill pill-outline" onclick="setPill(this)">LA</span>
+      <span class="pill pill-outline" onclick="setPill(this)">NYC</span>
+      <span class="pill pill-outline" onclick="setPill(this)">Chicago</span>
+    </div>
+
+    <div class="tickets-list">
+
+      <div class="tkt-card">
+        <div class="tkt-img" style="background-image:linear-gradient(to top,rgba(14,14,18,0.75) 0%,transparent 70%),url('images/ticket-1.png.png');">
+          <span class="tkt-price-badge">$185</span>
+          <span class="tkt-type-badge tkt-have">HAVE A TICKET</span>
+        </div>
+        <div class="tkt-body">
+          <div class="tkt-title">Stray Kids 5-STAR Tour &mdash; LA</div>
+          <div class="tkt-meta">Apr 12, 2025 &bull; Floor GA<br>Crypto.com Arena, Los Angeles</div>
+          <button class="tkt-cta">Contact Seller</button>
+        </div>
+      </div>
+
+      <div class="tkt-card">
+        <div class="tkt-img" style="background-image:linear-gradient(to top,rgba(14,14,18,0.75) 0%,transparent 70%),url('images/ticket-2.png.png');">
+          <span class="tkt-price-badge">Up to $200</span>
+          <span class="tkt-type-badge tkt-want">LOOKING FOR</span>
+        </div>
+        <div class="tkt-body">
+          <div class="tkt-title">BTS Suga Agust D &mdash; NYC</div>
+          <div class="tkt-meta">Apr 5, 2025 &bull; Any Section<br>Madison Square Garden, New York</div>
+          <button class="tkt-cta">Message Buyer</button>
+        </div>
+      </div>
+
+      <div class="tkt-card">
+        <div class="tkt-img" style="background-image:linear-gradient(to top,rgba(14,14,18,0.75) 0%,transparent 70%),url('images/ticket-3.png.png');">
+          <span class="tkt-price-badge">$120 ea</span>
+          <span class="tkt-type-badge tkt-have">HAVE A TICKET</span>
+        </div>
+        <div class="tkt-body">
+          <div class="tkt-title">aespa Fan Meet SF &mdash; 2 Tickets</div>
+          <div class="tkt-meta">May 3, 2025 &bull; Section B Row 5<br>Chase Center, San Francisco</div>
+          <button class="tkt-cta">Contact Seller</button>
+        </div>
+      </div>
+
+      <div class="tkt-card">
+        <div class="tkt-img" style="background-image:linear-gradient(to top,rgba(14,14,18,0.75) 0%,transparent 70%),url('images/ticket-4.png.png');">
+          <span class="tkt-price-badge">$35</span>
+          <span class="tkt-type-badge tkt-have">HAVE A TICKET</span>
+        </div>
+        <div class="tkt-body">
+          <div class="tkt-title">K-Drama Night Screening &mdash; NYC</div>
+          <div class="tkt-meta">Apr 18, 2025 &bull; General Admission<br>Alamo Drafthouse, New York</div>
+          <button class="tkt-cta">Contact Seller</button>
+        </div>
+      </div>
+
+      <div class="tkt-card">
+        <div class="tkt-img" style="height:200px;background-image:linear-gradient(to top,rgba(14,14,18,0.75) 0%,transparent 70%),url('images/ticket-5.png.png');background-size:cover;background-position:center;overflow:hidden;border-radius:18px 18px 0 0;">
+          <span class="tkt-price-badge">Up to $350</span>
+          <span class="tkt-type-badge tkt-want">LOOKING FOR</span>
+        </div>
+        <div class="tkt-body">
+          <div class="tkt-title">BLACKPINK World Tour &mdash; Chicago</div>
+          <div class="tkt-meta">TBD 2025 &bull; Floor Preferred<br>United Center, Chicago</div>
+          <button class="tkt-cta">Message Buyer</button>
+        </div>
+      </div>
+
+    </div>
+
+    <div class="post-cta-card">
+      <div class="post-cta-text">
+        <h3>Got an extra ticket?</h3>
+        <p>Post it to the community board</p>
+      </div>
+      <button class="btn-create-post">CREATE POST</button>
+    </div>
+
+  </div>
+
+  <!-- ============================================================ -->
+  <!-- PROFILE                                                       -->
+  <!-- ============================================================ -->
+  <div class="screen" id="screen-profile">
+
+    <div class="profile-hero-card">
+      <div class="p-ava-ring">
+        <div class="p-ava-inner">
+          <img src="images/profile-avatar.png.png" alt="Minjoo Park">
+        </div>
+      </div>
+      <div class="p-name">Minjoo Park</div>
+      <div class="p-handle">@katchfan_mj &bull; Los Angeles, CA</div>
+      <div class="p-stats">
+        <div class="p-stat"><div class="num">24</div><div class="lbl">Events</div></div>
+        <div class="p-stat"><div class="num">138</div><div class="lbl">Following</div></div>
+        <div class="p-stat"><div class="num">4.9&#9733;</div><div class="lbl">Rating</div></div>
+      </div>
+      <div class="fandom-pills">
+        <span class="fandom-pill">STAYS</span>
+        <span class="fandom-pill">BLINK</span>
+        <span class="fandom-pill">ARMY</span>
+        <span class="fandom-pill">MYs</span>
+        <span class="fandom-pill">aespa</span>
+      </div>
+    </div>
+
+    <div class="profile-menu">
+      <div class="menu-group">
+        <div class="menu-row">
+          <div class="menu-left">
+            <div class="menu-icon-box" style="background:rgba(199,153,255,0.1);">&#127903;</div>
+            <span class="menu-label">My Ticket Listings</span>
+          </div>
+          <span class="menu-chev">&#8250;</span>
+        </div>
+        <div class="menu-row">
+          <div class="menu-left">
+            <div class="menu-icon-box" style="background:rgba(241,91,181,0.1);">&#10084;</div>
+            <span class="menu-label">Saved Dramas</span>
+          </div>
+          <span class="menu-chev">&#8250;</span>
+        </div>
+        <div class="menu-row">
+          <div class="menu-left">
+            <div class="menu-icon-box" style="background:rgba(199,153,255,0.1);">&#128197;</div>
+            <span class="menu-label">My Events</span>
+          </div>
+          <span class="menu-chev">&#8250;</span>
+        </div>
+      </div>
+
+      <div class="menu-group">
+        <div class="menu-row">
+          <div class="menu-left">
+            <div class="menu-icon-box" style="background:rgba(255,215,0,0.08);">&#9881;</div>
+            <span class="menu-label">Settings</span>
+          </div>
+          <span class="menu-chev">&#8250;</span>
+        </div>
+        <div class="menu-row">
+          <div class="menu-left">
+            <div class="menu-icon-box" style="background:rgba(255,100,100,0.08);">&#128276;</div>
+            <span class="menu-label">Notifications</span>
+          </div>
+          <span class="menu-chev">&#8250;</span>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- ============================================================ -->
+  <!-- BOTTOM NAV                                                    -->
+  <!-- ============================================================ -->
+  <nav class="bottom-nav">
+    <div class="nav-item active" onclick="switchTab('home', this)">
+      <img src="images/icon-home.svg.svg" alt="">
+      <span class="nav-label">Home</span>
+    </div>
+    <div class="nav-item" onclick="switchTab('calendar', this)">
+      <img src="images/icon-calendar.svg.svg" alt="">
+      <span class="nav-label">Calendar</span>
+    </div>
+    <div class="nav-item" onclick="switchTab('drama', this)">
+      <img src="images/icon-drama.svg.svg" alt="">
+      <span class="nav-label">K-Drama</span>
+    </div>
+    <div class="nav-item" onclick="switchTab('tickets', this)">
+      <img src="images/icon-ticket.svg.svg" alt="">
+      <span class="nav-label">Tickets</span>
+    </div>
+    <div class="nav-item" onclick="switchTab('profile', this)">
+      <img src="images/icon-profile.svg.svg" alt="">
+      <span class="nav-label">Profile</span>
+    </div>
+  </nav>
+
+  <script>
+    // ---- Tab switching ----
+    function switchTab(id, el) {
+      document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+      document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+      document.getElementById('screen-' + id).classList.add('active');
+      el.classList.add('active');
+      window.scrollTo(0, 0);
+    }
+
+    // ---- Generic pill toggler (single-select within a row) ----
+    function setPill(el) {
+      const siblings = el.parentElement.querySelectorAll('.pill');
+      siblings.forEach(p => p.classList.remove('active'));
+      el.classList.add('active');
+    }
+
+    // ---- K-Drama filter ----
+    function setDramaFilter(el) {
+      document.querySelectorAll('.drama-filter-pill').forEach(p => p.classList.remove('active'));
+      el.classList.add('active');
+    }
+
+    // ---- Calendar ----
+    (function buildCalendar() {
+      const EVENT_DAYS = [5, 12, 18, 20, 26];
+      const TODAY = 25;
+      const DAYS  = ['Su','Mo','Tu','We','Th','Fr','Sa'];
+      const START_DOW = 2; // April 2025 starts Tuesday
+      const TOTAL = 30;
+
+      const grid = document.getElementById('calGrid');
+
+      DAYS.forEach(d => {
+        const el = document.createElement('div');
+        el.className = 'cal-dow';
+        el.textContent = d;
+        grid.appendChild(el);
+      });
+
+      for (let i = 0; i < START_DOW; i++) {
+        const el = document.createElement('div');
+        el.className = 'cal-cell empty';
+        grid.appendChild(el);
+      }
+
+      for (let d = 1; d <= TOTAL; d++) {
+        const el = document.createElement('div');
+        el.className = 'cal-cell';
+        el.textContent = d;
+        if (d === TODAY) el.classList.add('today');
+        if (EVENT_DAYS.includes(d)) el.classList.add('has-event');
+        grid.appendChild(el);
+      }
+    })();
+  </script>
+</body>
+</html>
